@@ -1,0 +1,9 @@
+dashboard/data/
+*.csv
+*.xlsx
+*.xls
+secrets.toml
+rahasia_*
+.venv/
+__pycache__/
+*.pyc

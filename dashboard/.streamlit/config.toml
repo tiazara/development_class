@@ -1,0 +1,21 @@
+[theme]
+base = "light"
+primaryColor = "#257DE0"
+backgroundColor = "#F1F6FC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#12294A"
+borderColor = "#DCE6F2"
+baseRadius = "10px"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap, Arial, sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#053262"
+secondaryBackgroundColor = "#0F447C"
+textColor = "#FFFFFF"
+borderColor = "#4A78AB"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
