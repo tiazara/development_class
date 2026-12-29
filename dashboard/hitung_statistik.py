@@ -71,25 +71,65 @@ def pendek(label):
     return label.split(" (")[0]
 
 
-def judul_teratas(data, total, awalan="", nama=pendek):
+def gabung(daftar, hubung="dan"):
+    return daftar[0] if len(daftar) == 1 else f"{', '.join(daftar[:-1])}{',' if len(daftar) > 2 else ''} {hubung} {daftar[-1]}"
+
+
+FRASA = {
+    "jk": lambda x: f"adalah {x.lower()}",
+    "jenjang": lambda x: "merupakan alumni" if x == "Alumni" else f"berjenjang {x}",
+    "semester": lambda x: f"berasal dari angkatan {x}",
+    "fakultas": lambda x: f"berasal dari {x}",
+    "sumber": lambda x: f"memperoleh informasi dari {NAMA_SUMBER.get(x, x)}",
+}
+NAMA_SUMBER = {"Teman": "teman", "Media sosial lain": "media sosial lain", "Lainnya": "sumber lainnya",
+               "Sosialisasi atau Career Days": "sosialisasi atau Career Days",
+               "Grup atau saluran WhatsApp": "grup atau saluran WhatsApp"}
+
+
+def gabung_label(dim, label):
+    return gabung([sebut(dim, a) for a in label], "serta" if dim == "fakultas" else "dan")
+
+
+def sebut(dim, label):
+    if dim == "semester":
+        return f"angkatan {label}"
+    if dim == "jk" or label == "Alumni":
+        return label.lower()
+    return NAMA_SUMBER.get(label, label) if dim == "sumber" else label
+
+
+def judul_teratas(dim, data, total, sebutan):
     atas, k = puncak(data)
     if not atas:
-        return "Tidak ada data"
-    if k == total:
-        return f"Semua {awalan}{nama(atas[0])}" if len(atas) == 1 else "Terbagi merata"
+        return "Data tidak tersedia"
     if len(atas) == 1:
-        return f"Paling banyak {awalan}{nama(atas[0])}" if awalan else f"{nama(atas[0])} paling banyak"
-    return f"{nama(atas[0])} dan {nama(atas[1])} sama banyak" if len(atas) == 2 else "Tidak ada yang paling menonjol"
+        frasa = FRASA[dim](pendek(atas[0]))
+        if k == total:
+            return f"Seluruh {sebutan} {frasa}"
+        return f"Mayoritas {sebutan} {frasa}" if k > total / 2 else f"{sebutan.capitalize()} terbanyak {frasa}"
+    if len(atas) == 2:
+        return f"Jumlah {sebutan} dari kategori {gabung_label(dim, [pendek(a) for a in atas])} sama besar"
+    return "Tidak terdapat kategori yang dominan"
 
 
-def kalimat_teratas(data, total, sebutan, awalan=""):
+def kalimat_teratas(dim, data, total, sebutan):
     urut = sorted((d for d in data if d[1]), key=lambda d: -d[1])
     if not urut:
-        return "Tidak ada data untuk pilihan ini."
-    teks = f"{awalan}{urut[0][0]} berjumlah {urut[0][1]} dari {total} {sebutan} ({persen(urut[0][1], total)})"
-    if len(urut) > 1:
-        hubung = "sama dengan" if urut[1][1] == urut[0][1] else "disusul"
-        teks += f", {hubung} {awalan.lower()}{urut[1][0]} dengan {urut[1][1]} orang"
+        return "Data tidak tersedia untuk pilihan ini."
+    atas, k = puncak(urut)
+    if len(atas) > 3:
+        return f"Sebanyak {len(atas)} kategori memiliki jumlah {sebutan} terbanyak yang sama, yaitu masing-masing {k} orang ({persen(k, total)})."
+    if len(atas) > 1:
+        return (f"Dari {total} {sebutan}, jumlah terbanyak tercatat pada kategori {gabung_label(dim, atas)}, "
+                f"masing-masing sebanyak {k} orang ({persen(k, total)}).")
+    teks = f"Sebanyak {k} dari {total} {sebutan} ({persen(k, total)}) {FRASA[dim](atas[0])}"
+    berikut = [a for a, n in urut if n == urut[1][1]] if len(urut) > 1 else []
+    if len(berikut) == 1:
+        teks += f", diikuti oleh {sebut(dim, berikut[0])} sebanyak {urut[1][1]} orang ({persen(urut[1][1], total)})"
+    elif 1 < len(berikut) <= 3:
+        teks += (f", diikuti oleh {gabung_label(dim, berikut)}, "
+                 f"masing-masing sebanyak {urut[1][1]} orang ({persen(urut[1][1], total)})")
     return teks + "."
 
 
@@ -109,37 +149,39 @@ def kartu_umum(semua, filter_, sebutan, sumber=None, lebar_kampus=118):
 
     d = tanpa("jk")
     data = jumlah(d["jk"])
-    atas, k = puncak(data)
-    judul = ("Tidak ada data" if not atas else "Jumlahnya seimbang" if len(atas) > 1
-             else f"Semua {atas[0].lower()}" if k == len(d) else f"{atas[0]} lebih banyak")
-    jk = kartu_dim("donat", "jk", d, filter_, sebutan, judul, kalimat_teratas(data, len(d), sebutan), data)
+    jk = kartu_dim("donat", "jk", d, filter_, sebutan, judul_teratas("jk", data, len(d), sebutan),
+                   kalimat_teratas("jk", data, len(d), sebutan), data)
 
     d = tanpa("universitas")
     luar = d[d["asal"] != "UGM"]
     u, n = len(d) - len(luar), len(d)
-    judul = ("Tidak ada data" if not n else "Semua dari UGM" if u == n else "Semua dari luar UGM" if not u
-             else "Sebagian besar dari UGM" if u > n / 2 else "UGM bukan mayoritas")
+    judul = ("Data tidak tersedia" if not n else f"Seluruh {sebutan} berasal dari UGM" if u == n
+             else f"Seluruh {sebutan} berasal dari luar UGM" if not u
+             else f"Jumlah {sebutan} dari UGM dan luar UGM sama besar" if 2 * u == n
+             else f"Mayoritas {sebutan} berasal dari {'UGM' if u > n / 2 else 'luar UGM'}")
     data_luar = jumlah(luar["universitas"])
-    temuan = f"Sebanyak {u} dari {n} {sebutan} ({persen(u, n)}) berasal dari UGM."
+    temuan = (f"Sebanyak {u} dari {n} {sebutan} ({persen(u, n)}) berasal dari UGM." if u
+              else f"Tidak terdapat {sebutan} dari UGM pada pilihan ini.")
     if data_luar:
         atas, k = puncak(data_luar)
-        temuan += (f" Dari luar UGM, yang terbanyak {atas[0]} dengan {k} orang." if len(atas) == 1
-                   else " Tidak ada satu kampus luar UGM yang paling menonjol.")
+        temuan += (f" Di antara {n - u} {sebutan} dari luar UGM, jumlah terbanyak berasal dari {atas[0]}, yaitu {k} orang"
+                   f" ({persen(k, n - u)})." if len(atas) == 1
+                   else " Tidak terdapat universitas yang dominan di antara universitas luar UGM.")
     asal = kartu_dim("asal", "universitas", d, filter_, sebutan, judul, temuan, data_luar, ugm=u, lebar=lebar_kampus)
 
     d = tanpa("jenjang")
     data = jumlah(d["jenjang"], URUT["jenjang"])
-    jenjang = kartu_dim("kolom", "jenjang", d, filter_, sebutan, judul_teratas(data, len(d)),
-                        kalimat_teratas(data, len(d), sebutan), data, persen=True)
+    jenjang = kartu_dim("kolom", "jenjang", d, filter_, sebutan, judul_teratas("jenjang", data, len(d), sebutan),
+                        kalimat_teratas("jenjang", data, len(d), sebutan), data, persen=True)
 
     d = tanpa("semester")
     data = jumlah(d["semester"], URUT["semester"])
     tahu = [x for x in data if x[0] in SEMESTER]
-    judul = judul_teratas(tahu, len(d), nama=lambda x: f"angkatan {pendek(x)}") if tahu else "Tahun angkatan tidak diketahui"
-    semester = kartu_dim("batang", "semester", d, filter_, sebutan, judul[0].upper() + judul[1:],
-                         (kalimat_teratas(tahu, len(d), sebutan, "Angkatan ") if tahu else "Tidak ada angka semester pada pilihan ini.")
-                         + " Tahun angkatan diperkirakan dari semester, karena data asli tidak mencatatnya.",
-                         data, lebar=122, puncak=puncak(tahu)[0], catatan="Perkiraan dari semester, bukan data asli")
+    judul = judul_teratas("semester", tahu, len(d), sebutan) if tahu else "Tahun angkatan tidak diketahui"
+    semester = kartu_dim("batang", "semester", d, filter_, sebutan, judul,
+                         (kalimat_teratas("semester", tahu, len(d), sebutan) if tahu else "Data semester tidak tersedia untuk pilihan ini.")
+                         + " Tahun angkatan merupakan perkiraan berdasarkan semester karena tidak tercatat dalam data sumber.",
+                         data, lebar=122, puncak=puncak(tahu)[0], catatan="Perkiraan berdasarkan data semester")
     return {"jk": jk, "asal": asal, "jenjang": jenjang, "semester": semester}
 
 
@@ -154,39 +196,45 @@ def halaman_pendaftar(semua, sumber, filter_):
     lima = int(d["hari"].isin(LIMA_AKHIR).sum())
     akhir = int((d["hari"] == AKHIR).sum())
     porsi = lima / len(d) if len(d) else 0
-    judul = ("Tidak ada data" if not len(d) else "Tidak ada yang mendaftar di lima hari terakhir" if not lima
-             else f"{'Separuh' if 0.48 <= porsi <= 0.52 else 'Semua' if porsi == 1 else persen(lima, len(d))}"
-                  " pendaftar masuk di lima hari terakhir")
-    hari = kartu_dim("garis", "hari", d, filter_, seb, judul,
-                     f"Sebanyak {lima} dari {len(d)} orang ({persen(lima, len(d))}) mendaftar pada 16–20 Juli. "
-                     f"Hari terakhir saja menyumbang {akhir} orang ({persen(akhir, len(d))}).", data,
+    judul = ("Data tidak tersedia" if not len(d) else "Tidak terdapat pendaftaran pada lima hari terakhir" if not lima
+             else "Seluruh pendaftaran terjadi pada lima hari terakhir" if porsi == 1
+             else "Sekitar separuh pendaftaran terjadi pada lima hari terakhir" if 0.48 <= porsi <= 0.52
+             else f"Sebanyak {persen(lima, len(d))} pendaftaran terjadi pada lima hari terakhir")
+    temuan = f"Sebanyak {lima} dari {len(d)} pendaftar ({persen(lima, len(d))}) mendaftar pada 16–20 Juli."
+    if akhir:
+        temuan += f" Sebanyak {akhir} orang ({persen(akhir, len(d))}) mendaftar pada hari terakhir, yaitu 20 Juli."
+    hari = kartu_dim("garis", "hari", d, filter_, seb, judul, temuan, data,
                      tanda=["11 Juni", "20 Juni", "1 Juli", "10 Juli", AKHIR])
 
     d = saring(semua, filter_, sumber, kecuali="jam")
     data = jumlah(d["jam"], JAM, lengkap=True)
     atas, m = puncak(data)
     waktu = {WAKTU[JAM.index(a)] for a in atas}
-    judul = "Tidak ada data" if not atas else f"Paling ramai {waktu.pop()}" if len(waktu) == 1 else "Jam mendaftar tersebar"
+    judul = ("Data tidak tersedia" if not atas else f"Pendaftaran terbanyak terjadi pada {waktu.pop()}" if len(waktu) == 1
+             else "Waktu pendaftaran tersebar")
 
     def rentang(a):
         j = JAM.index(a) * 3
         return f"{j:02d}.00–{j + 2:02d}.59"
 
-    temuan = "Tidak ada data untuk pilihan ini."
+    temuan = "Data tidak tersedia untuk pilihan ini."
     if atas:
-        temuan = f"Pukul {' dan '.join(rentang(a) for a in atas)} menjadi waktu paling ramai, dengan {m} orang ({persen(m, len(d))})" \
-                 + (" di tiap rentang." if len(atas) > 1 else ".")
+        temuan = (f"Sebanyak {m} dari {len(d)} pendaftar ({persen(m, len(d))}) mendaftar pada pukul {rentang(atas[0])}, "
+                  "rentang waktu dengan pendaftaran terbanyak." if len(atas) == 1
+                  else f"Pendaftaran terbanyak terjadi pada pukul {gabung([rentang(a) for a in atas])}, "
+                       f"masing-masing sebanyak {m} orang ({persen(m, len(d))}).")
         biasa = d[d["hari"] != AKHIR]
         atas2, m2 = puncak(jumlah(biasa["jam"], JAM, lengkap=True))
         if len(atas2) == 1 and len(biasa) < len(d):
-            temuan += f" Tanpa hari terakhir, yang paling ramai adalah pukul {rentang(atas2[0])} ({m2} orang)."
+            hasil = "rentang tersebut tetap menjadi yang terbanyak" if atas2 == atas else f"rentang terbanyak adalah pukul {rentang(atas2[0])}"
+            temuan += f" Tanpa memperhitungkan hari terakhir, {hasil} dengan {m2} dari {len(biasa)} orang ({persen(m2, len(biasa))})."
     jam = kartu_dim("kolom", "jam", d, filter_, seb, judul, temuan, data)
 
     d = saring(semua, filter_, sumber, kecuali="sumber")
     data = jumlah(sumber.loc[sumber["id"].isin(d["id"]), "sumber"])
     sumber_info = kartu_dim("batang", "sumber", d, filter_, seb,
-                            judul_teratas(data, len(d), "tahu dari ") if len(puncak(data)[0]) == 1 else judul_teratas(data, -1),
-                            kalimat_teratas(data, len(d), seb) + " Satu orang boleh memilih lebih dari satu sumber.",
+                            judul_teratas("sumber", data, len(d), seb),
+                            kalimat_teratas("sumber", data, len(d), seb) + " Setiap pendaftar dapat memilih lebih dari satu sumber informasi.",
                             data, lebar=104, gulir="sumber")
 
     atas, m = puncak(jumlah(df["jam"], JAM, lengkap=True))
@@ -194,8 +242,8 @@ def halaman_pendaftar(semua, sumber, filter_):
     return {
         "kpi": [[str(n), seb if n == len(semua) else f"dari {len(semua)} {seb}"],
                 [persen((df["asal"] == "UGM").sum(), n), "berasal dari UGM"],
-                [str(int((df["hari"] == AKHIR).sum())), "mendaftar di hari terakhir"],
-                [ramai, f"waktu paling ramai ({persen(m, n)})" if len(atas) == 1 else "tidak ada satu waktu paling ramai"]],
+                [str(int((df["hari"] == AKHIR).sum())), "mendaftar pada hari terakhir"],
+                [ramai, f"waktu pendaftaran terbanyak ({persen(m, n)})" if len(atas) == 1 else "tidak terdapat waktu yang dominan"]],
         "baris": [{"kolom": "2fr 1.3fr .8fr", "kartu": [hari, jam, k["jk"]]},
                   {"kolom": "1.15fr .95fr 1.15fr 1.15fr", "kartu": [k["asal"], k["jenjang"], k["semester"], sumber_info]}],
     }
@@ -210,9 +258,9 @@ def halaman_peserta(semua, filter_):
     d = saring(semua, filter_, kecuali="fakultas")
     data = jumlah(d["fakultas"])
     luar = int((d["asal"] != "UGM").sum())
-    fakultas = kartu_dim("batang", "fakultas", d, filter_, seb, judul_teratas(data, len(d)),
-                         kalimat_teratas(data, len(d), seb)
-                         + (f" Nama bidang mengikuti pilihan fakultas UGM, termasuk untuk {luar} peserta luar UGM." if luar else ""),
+    fakultas = kartu_dim("batang", "fakultas", d, filter_, seb, judul_teratas("fakultas", data, len(d), seb),
+                         kalimat_teratas("fakultas", data, len(d), seb)
+                         + (f" Penamaan bidang mengacu pada daftar fakultas UGM, termasuk untuk {luar} peserta dari luar UGM." if luar else ""),
                          data, lebar=190, gulir="bidang")
 
     def sem(x):
@@ -226,7 +274,7 @@ def halaman_peserta(semua, filter_):
         "kpi": [[str(n), seb if n == len(semua) else f"dari {len(semua)} {seb}"],
                 [persen((df["asal"] == "UGM").sum(), n), "berasal dari UGM"],
                 [persen((df["jenjang"] == "S1").sum(), n), "berjenjang S1"],
-                [ramai, f"perkiraan angkatan terbanyak ({persen(porsi, n)})" if porsi else "tidak ada satu angkatan terbanyak"]],
+                [ramai, f"perkiraan angkatan terbanyak ({persen(porsi, n)})" if porsi else "tidak terdapat angkatan yang dominan"]],
         "baris": [{"kolom": "1.2fr 1fr", "kartu": [fakultas, k["semester"]]},
                   {"kolom": "1.4fr 1fr .8fr", "kartu": [k["asal"], k["jenjang"], k["jk"]]}],
     }

@@ -6,12 +6,12 @@ pilihan = fg.panel_filter("peserta", semua)
 fg.jaga_privasi(len(h.saring(semua, pilihan)))
 isi = h.halaman_peserta(semua, pilihan)
 fg.tombol_tentang("peserta", isi, """
-- **Sumber:** Master Data GIKnowledge Building 2025, 222 peserta.
-- **Tahun angkatan adalah perkiraan, bukan data asli.** Data hanya mencatat semester, lalu diturunkan untuk semester ganjil 2025/2026: semester 9 = 2021, 7 = 2022, 5 = 2023, 3 = 2024.
-- **Sebanyak 59 peserta tidak punya angka semester:** 8 tertulis "Alumni" dan 51 "N/A". Dari yang "N/A", 23 orang tanpa keterangan jenjang di nama prodinya diperkirakan alumni, dan 28 orang ditulis "Tidak diketahui".
-- **Jenjang ditentukan dari nama program studi dan semester**, karena data peserta tidak punya kolom jenjang.
-- **Nama bidang mengikuti pilihan fakultas UGM**, termasuk untuk 13 peserta dari luar UGM.
-- **Saat satu kategori dipilih**, grafiknya tetap menampilkan kategori lain sebagai pembanding, sedangkan grafik lain mengikuti pilihan itu.
-- **Data pendaftar dan peserta tidak bisa dicocokkan per orang**, jadi dashboard ini tidak menunjukkan tingkat penerimaan.
+- **Data bersumber dari Master Data GIKnowledge Building 2025**, yang mencakup 222 peserta.
+- **Tahun angkatan merupakan perkiraan.** Data sumber hanya mencatat semester, sehingga tahun angkatan dihitung dengan acuan semester ganjil 2025/2026. Semester 9 setara dengan angkatan 2021, semester 7 dengan 2022, semester 5 dengan 2023, dan semester 3 dengan 2024.
+- **Sebanyak 59 peserta tidak memiliki data angka semester**, terdiri atas 8 orang yang tercatat sebagai "Alumni" dan 51 orang yang tercatat "N/A". Dari 51 orang tersebut, 23 orang tanpa keterangan jenjang pada nama program studinya diperkirakan sebagai alumni, sedangkan 28 orang dikelompokkan sebagai "Tidak diketahui".
+- **Jenjang ditentukan berdasarkan nama program studi dan semester** karena data peserta tidak memuat kolom jenjang.
+- **Penamaan bidang mengacu pada daftar fakultas UGM**, termasuk untuk 13 peserta dari luar UGM.
+- **Grafik yang dipilih sebagai filter tetap menampilkan kategori lain sebagai pembanding**, sedangkan grafik lainnya menyesuaikan dengan pilihan tersebut.
+- **Data pendaftar dan peserta tidak dapat dicocokkan per orang**, sehingga dashboard ini tidak menunjukkan tingkat penerimaan.
 """)
 fg.gambar("peserta", isi)

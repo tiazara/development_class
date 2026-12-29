@@ -13,7 +13,7 @@ const gaya = (k, nama, v) => {
   return { warna: atas ? T : M, pudar: false };
 };
 const klik = (k, nama, v) =>
-  `data-dim="${k.dim}" data-n="${e(nama)}" aria-pressed="${k.pilih === nama}" title="${e(nama)}: ${v} orang. Klik untuk memfilter"`;
+  `data-dim="${k.dim}" data-n="${e(nama)}" aria-pressed="${k.pilih === nama}" title="${e(nama)}: ${v} orang. Klik untuk menerapkan filter"`;
 
 const batang = (k, total) => {
   const m = maks(k.data);
@@ -27,7 +27,7 @@ const gulir = (k, isi) => `<div class="gulir" data-gulir="${k.dim}">${isi}</div>
 
 const gambar = {
   batang: (k) => k.gulir
-    ? (k.data.length > 6 ? `<div class="kecil awal">${k.data.length} ${e(k.gulir)}, geser ke bawah</div>` : "") + gulir(k, batang(k, k.total))
+    ? (k.data.length > 6 ? `<div class="kecil awal">${k.data.length} ${e(k.gulir)}</div>` : "") + gulir(k, batang(k, k.total))
     : (k.catatan ? `<div class="kecil awal">${e(k.catatan)}</div>` : "") + `<div>${batang(k, k.total)}</div>`,
 
   kolom: (k) => {
@@ -79,13 +79,13 @@ const gambar = {
     const rinci = { ...k, pilih: pilihLuar && k.pilih !== "Luar UGM" ? k.pilih : null };
     return `<div class="pita">` + bagian.map(([a, v, w]) => `<button class="${redup(a)}" style="flex:${v};background:${w}" aria-label="${a}: ${v} orang" ${klik(k, a, v)}></button>`).join("") +
       `</div><div class="leg">` + bagian.map(([a, v, w]) => `<button class="${redup(a)}" ${klik(k, a, v)}><i style="background:${w}"></i>${a}: ${v}</button>`).join("") + "</div>" +
-      (luar ? `<div class="kecil">Rincian luar UGM${k.data.length > 3 ? ", geser ke bawah" : ""}</div>` + gulir(k, batang({ ...rinci, lebar: k.lebar }, luar)) : "");
+      (luar ? `<div class="kecil">Rincian luar UGM</div>` + gulir(k, batang({ ...rinci, lebar: k.lebar }, luar)) : "");
   },
 };
 
 const kartu = (k, id) =>
   `<section class="k"><div class="kh"><h2>${e(k.judul)}</h2><button class="t" data-temuan="${id}" aria-label="Temuan: ${e(k.judul)}">Temuan</button></div>` +
-  `<div class="isi">${k.total ? gambar[k.jenis](k) : '<div class="kosong">Tidak ada data untuk pilihan ini</div>'}</div></section>`;
+  `<div class="isi">${k.total ? gambar[k.jenis](k) : '<div class="kosong">Data tidak tersedia untuk pilihan ini</div>'}</div></section>`;
 
 export default function (component) {
   const { data, parentElement, setTriggerValue } = component;

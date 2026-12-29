@@ -75,15 +75,15 @@ def panel_filter(hal, semua):
             st.button(f"{KLIK[dim]}: {nilai}", on_click=_lepas, args=(_kunci(hal, dim),), key=f"{hal}_lepas_{dim}",
                       width="stretch", icon=":material/close:", help="Hapus filter ini")
         if not aktif:
-            st.caption("Klik grafik untuk memfilter.")
+            st.caption("Klik bagian grafik untuk menerapkan filter.")
     return {dim: st.session_state[_kunci(hal, dim)] for dim in [*FILTER, *KLIK]}
 
 
 def jaga_privasi(jumlah):
     if 0 < jumlah < MIN_ORANG:
         with st.container(key="privasi"):
-            st.info(f"Pilihan ini memuat kurang dari {MIN_ORANG} orang, jadi rinciannya tidak ditampilkan untuk menjaga privasi. "
-                    "Ubah atau hapus filter di panel kiri.", icon=":material/lock:")
+            st.info(f"Rincian tidak ditampilkan karena pilihan ini mencakup kurang dari {MIN_ORANG} orang. Pembatasan ini diterapkan untuk menjaga privasi. "
+                    "Silakan ubah atau hapus filter pada panel kiri.", icon=":material/lock:")
         st.stop()
 
 

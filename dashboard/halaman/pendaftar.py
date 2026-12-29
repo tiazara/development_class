@@ -6,11 +6,11 @@ pilihan = fg.panel_filter("pendaftar", semua)
 fg.jaga_privasi(len(h.saring(semua, pilihan, sumber)))
 isi = h.halaman_pendaftar(semua, sumber, pilihan)
 fg.tombol_tentang("pendaftar", isi, """
-- **Sumber:** Master Data GIKnowledge Building 2025, 408 pendaftar.
-- **Tahun angkatan adalah perkiraan, bukan data asli.** Data hanya mencatat semester, lalu diturunkan untuk semester ganjil 2025/2026: semester 9 = 2021, 7 = 2022, 5 = 2023, 3 = 2024.
-- **Sebanyak 79 pendaftar menjawab "N/A" pada pertanyaan semester.** Mereka ditulis "Alumni" jika jenjangnya alumni (25 orang), dan "Tidak diketahui" jika bukan (54 orang).
-- **Penulisan nama universitas disamakan**, dan jenjang 3 orang diperbaiki berdasarkan nama program studinya.
-- **Saat satu kategori dipilih**, grafiknya tetap menampilkan kategori lain sebagai pembanding, sedangkan grafik lain mengikuti pilihan itu.
-- **Data pendaftar dan peserta tidak bisa dicocokkan per orang**, jadi dashboard ini tidak menunjukkan siapa yang diterima.
+- **Data bersumber dari Master Data GIKnowledge Building 2025**, yang mencakup 408 pendaftar.
+- **Tahun angkatan merupakan perkiraan.** Data sumber hanya mencatat semester, sehingga tahun angkatan dihitung dengan acuan semester ganjil 2025/2026. Semester 9 setara dengan angkatan 2021, semester 7 dengan 2022, semester 5 dengan 2023, dan semester 3 dengan 2024.
+- **Sebanyak 79 pendaftar mengisi "N/A" pada pertanyaan semester.** Sebanyak 25 orang dengan jenjang alumni dikelompokkan sebagai "Alumni", sedangkan 54 orang lainnya dikelompokkan sebagai "Tidak diketahui".
+- **Penulisan nama universitas telah diseragamkan**, dan jenjang tiga pendaftar dikoreksi berdasarkan nama program studinya.
+- **Grafik yang dipilih sebagai filter tetap menampilkan kategori lain sebagai pembanding**, sedangkan grafik lainnya menyesuaikan dengan pilihan tersebut.
+- **Data pendaftar dan peserta tidak dapat dicocokkan per orang**, sehingga dashboard ini tidak menunjukkan pendaftar yang diterima.
 """)
 fg.gambar("pendaftar", isi)
